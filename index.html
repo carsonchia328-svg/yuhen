@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>海龟汤 · 恐怖悬疑推理</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  :root{
+    --yes:#4ade80; --no:#f87171; --na:#9fb0bc;
+    --txt-main:#e6edf3; --txt-sub:#a7b4bf; --txt-dim:#8b98a3;
+    --line:#2c3540; --panel:#121821;
+  }
+  body{
+    font-family:"Microsoft YaHei","PingFang SC",sans-serif;
+    background:#070b0f; color:var(--txt-main);
+    min-height:100vh; padding:24px; overflow-x:hidden;
+  }
+  .fog{position:fixed;inset:-10%;pointer-events:none;z-index:0;background:
+    radial-gradient(circle at 15% 20%,rgba(120,30,40,.13),transparent 45%),
+    radial-gradient(circle at 85% 75%,rgba(30,80,100,.12),transparent 45%),
+    radial-gradient(circle at 50% 100%,rgba(60,20,30,.16),transparent 50%);
+    animation:fogDrift 26s infinite ease-in-out alternate;}
+  @keyframes fogDrift{from{transform:translate(-2%,-1%,0) scale(1);}to{transform:translate(2%,2%,0) scale(1.08);}}
+  .vignette{position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.75) 100%);}
+  .noise{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");}
+  .screen{position:relative;z-index:1;}
+  .float-q{position:fixed;color:rgba(160,180,190,.13);font-weight:bold;animation:floatUp linear infinite;z-index:0;pointer-events:none;}
+  @keyframes floatUp{from{transform:translateY(20vh) rotate(0deg);opacity:0;}20%{opacity:1;}to{transform:translateY(-110vh) rotate(25deg);opacity:0;}}
+
+  /* 封面 */
+  .intro-screen{min-height:calc(100vh - 48px);display:flex;align-items:center;justify-content:center;}
+  .intro-card{width:100%;max-width:480px;text-align:center;position:relative;padding:40px 32px;animation:fadeInUp .6s ease forwards;}
+  .bowl-wrap{width:150px;margin:0 auto 26px;position:relative;height:90px;}
+  .steam{position:absolute;left:50%;bottom:62px;transform:translateX(-50%);display:flex;gap:9px;}
+  .steam span{width:5px;height:24px;border-radius:50%;background:linear-gradient(to top,rgba(210,130,130,0),rgba(210,130,130,.35));filter:blur(1px);animation:rise 2.6s infinite ease-in-out;}
+  .steam span:nth-child(2){height:34px;animation-delay:.5s;}
+  .steam span:nth-child(3){height:28px;animation-delay:1s;}
+  .steam span:nth-child(4){height:22px;animation-delay:1.4s;}
+  @keyframes rise{0%{opacity:0;transform:translateY(8px) scaleY(.6);}40%{opacity:1;}100%{opacity:0;transform:translateY(-16px) scaleY(1.15);}}
+  .bowl{width:132px;height:60px;margin:0 auto;background:linear-gradient(180deg,#1f262e,#12171d);border:1px solid #333d47;border-radius:8px 8px 70px 70px;position:relative;box-shadow:0 12px 30px rgba(0,0,0,.65),inset 0 -6px 14px rgba(0,0,0,.5);}
+  .bowl::before{content:"";position:absolute;top:-7px;left:-8px;right:-8px;height:14px;background:#181f26;border:1px solid #333d47;border-radius:50%;}
+  .bowl::after{content:"";position:absolute;top:-2px;left:8px;right:8px;height:8px;background:radial-gradient(ellipse at center,#4a1820,#200a0e);border-radius:50%;box-shadow:0 0 14px rgba(160,40,50,.35);}
+  .intro-tag{display:inline-block;font-size:12px;letter-spacing:3px;color:#c2cdd6;border:1px solid #4a3338;padding:5px 14px;border-radius:12px;margin-bottom:18px;}
+  .intro-title{font-size:46px;font-weight:900;letter-spacing:10px;margin-bottom:16px;color:#f3e9e9;animation:titleBreathe 3.2s infinite ease-in-out;}
+  @keyframes titleBreathe{0%,100%{text-shadow:0 0 16px rgba(180,40,50,.45),0 0 38px rgba(120,20,30,.3);opacity:.95;}50%{text-shadow:0 0 26px rgba(180,40,50,.7),0 0 56px rgba(120,20,30,.45);opacity:1;}}
+  .intro-desc{font-size:14px;color:var(--txt-sub);line-height:1.9;margin-bottom:22px;}
+  .intro-desc em{color:#e09a9a;font-style:normal;}
+  .intro-hint{font-size:12px;color:var(--txt-dim);margin-top:14px;letter-spacing:1px;}
+  .start-btn{width:100%;max-width:280px;padding:15px;border-radius:14px;background:linear-gradient(135deg,#7f1d2d,#54111e);color:#fdecec;font-size:16px;font-weight:bold;letter-spacing:4px;cursor:pointer;border:1px solid #9a3545;animation:btnBreathe 2.6s infinite ease-in-out;}
+  @keyframes btnBreathe{0%,100%{box-shadow:0 8px 24px rgba(120,20,35,.3),0 0 0 0 rgba(154,53,69,.35);}50%{box-shadow:0 8px 28px rgba(120,20,35,.45),0 0 0 7px rgba(154,53,69,0);}}
+  .start-btn:hover{filter:brightness(1.15);}
+  .team-soon{margin-top:12px;background:#1a2028;border-color:#333d47;color:#8b98a3;cursor:not-allowed;animation:none;box-shadow:none;}
+  .team-soon:hover{filter:none;}
+  @keyframes fadeInUp{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+
+  /* 选关 */
+  .stage-screen{max-width:760px;margin:0 auto;display:none;}
+  .stage-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;}
+  .stage-head h2{font-size:26px;letter-spacing:3px;}
+  .back-btn{background:transparent;border:1px solid #3a4652;color:var(--txt-sub);padding:8px 14px;border-radius:10px;cursor:pointer;}
+  .stage-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;}
+  .stage-card{background:linear-gradient(180deg,#141b24,#0f141a);border:1px solid #2c3540;border-radius:16px;padding:20px;cursor:pointer;transition:.2s;position:relative;overflow:hidden;}
+  .stage-card:hover:not(.locked){border-color:#7f1d2d;transform:translateY(-2px);box-shadow:0 10px 26px rgba(120,20,35,.25);}
+  .stage-card.locked{opacity:.55;cursor:not-allowed;}
+  .stage-card .diff{font-size:12px;color:#c98a8a;letter-spacing:2px;margin-bottom:8px;}
+  .stage-card h3{font-size:19px;margin-bottom:8px;}
+  .stage-card p{font-size:13px;color:var(--txt-sub);line-height:1.7;}
+  .lock-tag{position:absolute;top:14px;right:14px;font-size:12px;color:var(--txt-dim);}
+
+  /* 推理 */
+  .game-screen{max-width:900px;margin:0 auto;display:none;}
+  .game-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+  .game-head h2{font-size:22px;letter-spacing:2px;}
+  .soup-box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px;line-height:1.9;}
+  .progress{display:flex;gap:6px;margin:14px 0;flex-wrap:wrap;}
+  .dot{width:10px;height:10px;border-radius:50%;background:#2c3540;}
+  .dot.on{background:#7f1d2d;box-shadow:0 0 8px rgba(180,40,50,.6);}
+  .main-grid{display:grid;grid-template-columns:1fr 280px;gap:16px;}
+  @media(max-width:760px){.main-grid{grid-template-columns:1fr;}}
+  .chat-box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;height:460px;}
+  .chat-log{flex:1;overflow-y:auto;padding-right:6px;margin-bottom:12px;}
+  .msg{margin-bottom:12px;font-size:14px;line-height:1.7;}
+  .msg .who{font-size:12px;color:var(--txt-dim);margin-bottom:3px;}
+  .msg.host .text{color:var(--yes);}
+  .msg.me .text{color:var(--txt-main);}
+  .quick{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;}
+  .quick button{background:#1a222c;border:1px solid #33404c;color:var(--txt-sub);padding:6px 10px;border-radius:9px;font-size:12px;cursor:pointer;}
+  .input-row{display:flex;gap:8px;}
+  .input-row input{flex:1;background:#0c1116;border:1px solid #2c3540;border-radius:10px;padding:11px 13px;color:var(--txt-main);}
+  .input-row button{background:linear-gradient(135deg,#7f1d2d,#54111e);border:none;color:#fff;padding:0 16px;border-radius:10px;cursor:pointer;}
+  .side{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;}
+  .side h4{font-size:14px;margin-bottom:10px;letter-spacing:1px;}
+  .clue{font-size:13px;padding:6px 0;border-bottom:1px dashed #232c35;color:var(--txt-sub);}
+  .clue.yes{color:var(--yes);} .clue.no{color:var(--no);}
+  .game-actions{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;}
+  .game-actions button{background:#1a222c;border:1px solid #33404c;color:var(--txt-sub);padding:10px 14px;border-radius:10px;cursor:pointer;}
+  .submit-area{margin-top:14px;display:none;}
+  .submit-area textarea{width:100%;min-height:80px;background:#0c1116;border:1px solid #2c3540;border-radius:12px;padding:12px;color:var(--txt-main);}
+  .blackout{position:fixed;inset:0;background:#000;z-index:99;display:none;align-items:center;justify-content:center;color:#c2cdd6;font-size:18px;letter-spacing:3px;}
+</style>
+</head>
+<body>
+
+<div class="fog"></div>
+<div class="vignette"></div>
+<div class="noise"></div>
+<span class="float-q" style="left:8%;font-size:34px;animation-duration:11s;">?</span>
+<span class="float-q" style="left:22%;font-size:22px;animation-duration:14s;animation-delay:2s;">?</span>
+<span class="float-q" style="left:48%;font-size:40px;animation-duration:12s;animation-delay:1s;">?</span>
+<span class="float-q" style="left:70%;font-size:26px;animation-duration:15s;animation-delay:3s;">?</span>
+
+<!-- 封面 -->
+<section class="screen intro-screen" id="introScreen">
+  <div class="intro-card">
+    <div class="bowl-wrap">
+      <div class="steam"><span></span><span></span><span></span><span></span></div>
+      <div class="bowl"></div>
+    </div>
+    <span class="intro-tag">HORROR MYSTERY · 情境猜谜</span>
+    <h1 class="intro-title">海龟汤</h1>
+    <p class="intro-desc">一碗汤，一个谜。<br>汤面之下，藏着你不敢深究的<em>真相</em>。<br>凭几句提问，拼出完整故事——你，敢喝这碗汤吗？</p>
+    <button class="start-btn" id="soloBtn">单人推理</button>
+    <button class="start-btn team-soon" disabled>好友组队 · 敬请期待</button>
+    <div class="intro-hint">当前仅开放单人模式 · 是 / 不是 / 也许</div>
+  </div>
+</section>
+
+<!-- 选关 -->
+<section class="screen stage-screen" id="stageScreen">
+  <div class="stage-head">
+    <h2>选择汤局</h2>
+    <button class="back-btn" id="backCover">返回封面</button>
+  </div>
+  <div class="stage-list" id="stageList"></div>
+</section>
+
+<!-- 推理 -->
+<section class="screen game-screen" id="gameScreen">
+  <div class="game-head">
+    <button class="back-btn" id="backStage">返回选关</button>
+    <h2 id="gameTitle"></h2>
+  </div>
+  <div class="soup-box">
+    <div id="soupText"></div>
+    <div class="progress" id="progress"></div>
+    <div style="font-size:12px;color:var(--txt-dim)" id="progressText"></div>
+  </div>
+
+  <div class="main-grid">
+    <div class="chat-box">
+      <div class="chat-log" id="chatLog"></div>
+      <div class="quick" id="quickBox"></div>
+      <div class="input-row">
+        <input id="qInput" placeholder="问一个只能用是/不是回答的问题…" autocomplete="off">
+        <button id="sendBtn">问</button>
+      </div>
+    </div>
+
+    <div class="side">
+      <h4>线索板</h4>
+      <div id="clueList"></div>
+      <div class="game-actions">
+        <button id="submitBtn">提交推理</button>
+        <button id="revealBtn">放弃揭晓</button>
+      </div>
+      <div class="submit-area" id="submitArea">
+        <textarea id="guessText" placeholder="把你拼出来的完整真相写在这里…"></textarea>
+        <div class="game-actions">
+          <button id="confirmGuess">确认通关</button>
+          <button id="cancelGuess">再想想</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="blackout" id="blackout"></div>
+
+<script>
+/* ===================== 关卡数据 ===================== */
+const STAGES = [
+  {
+    id:1,
+    title:"热气球之旅",
+    difficulty:"简单",
+    soupDesc:"一名男子和朋友一起外出旅行。高空上的器械突然失控，男子坠落身亡。请问发生了什么？",
+    target:15,
+    keyClues:["热气球","朋友","坠落"],
+    answer:"他们坐的是热气球，不是飞机。气球超重，他们把东西往下扔还是不够，最后只能有一个人被牺牲。男子被推下去，坠落死亡。",
+    rules:[
+      {deny:["飞机","客机","直升机","车祸","被人拿刀杀","中毒","自杀","跳楼","做梦","幻觉"]},
+      {must:["热气球"], reply:"是，他们坐的是热气球。"},
+      {must:["朋友"], reply:"是，当时和朋友一起。"},
+      {any:[["超重","太重","重量"],["扔东西","丢东西"]], reply:"是，气球出了问题，他们试图减轻重量。"},
+      {any:[["推下去","被推","牺牲"],["坠落","掉下去"]], reply:"是，男子最后坠落。"},
+      {deny:["不是热气球","没坐热气球"]},
+      {fallback:"也许，再往高空和他们之间发生的事想想。"}
+    ]
+  },
+  {
+    id:2,
+    title:"窗外的哭声",
+    difficulty:"中等",
+    soupDesc:"半夜，男子听到窗外有婴儿铃声。他探头一看，自己的身体挂在阳台外的晾衣杆上。请问发生了什么？",
+    target:20,
+    keyClues:["手机铃声","坠楼","晾衣杆"],
+    answer:"男子已经坠楼，挂在阳台外的晾衣杆上。他的手机掉在附近，婴儿铃声其实是自己手机的铃声；他的意识把它当成窗外传来的声音。",
+    rules:[
+      {deny:["鬼","阿珍","外星人","做梦","其实没死","别人的手机"]},
+      {must:["手机"], reply:"是，声音和手机有关。"},
+      {must:["铃声"], reply:"是，是手机铃声。"},
+      {any:[["坠楼","掉下去","摔下去"],["挂在","晾衣杆"]], reply:"是，他已经从阳台坠落。"},
+      {must:["自己"], reply:"是，那个身体就是他自己。"},
+      {fallback:"也许，注意声音到底是谁的，以及他现在是什么状态。"}
+    ]
+  },
+  {
+    id:3,
+    title:"未接来电",
+    difficulty:"中等",
+    soupDesc:"女人每天都收到同一个号码的未接来电。她终于回拨过去，第二天就搬走了。为什么？",
+    target:22,
+    keyClues:["骚扰","跟踪","地址"],
+    answer:"那个号码是躲在她家里的跟踪者打来的。对方不说话，只是靠来电确认她在家、在哪个房间。她回拨后，对方手机在屋内响起，她意识到有人一直藏在自己家，于是立刻搬走。",
+    rules:[
+      {deny:["鬼","诈骗","前任复合","快递","做梦"]},
+      {must:["人"], reply:"是，和一个真实的人有关。"},
+      {any:[["跟踪","骚扰"],["躲在","藏在","家里"]], reply:"是，这个人就在她附近，甚至在屋里。"},
+      {any:[["确认在家","知道位置","哪个房间"]], reply:"是，来电是在确认她的位置。"},
+      {any:[["回拨","响了","手机响起"]], reply:"是，她回拨后，对方的手机在屋里响了。"},
+      {must:["搬走"], reply:"是，所以她第二天搬走。"},
+      {fallback:"也许，重点不是电话内容，而是打电话的人在哪里。"}
+    ]
+  },
+  {
+    id:4,
+    title:"红灯",
+    difficulty:"困难",
+    soupDesc:"司机在红灯前停下，看了一眼后视镜，立刻报警。为什么？",
+    target:26,
+    keyClues:["车内","人质","求救"],
+    answer:"后座有被绑架的人。对方趁司机等红灯，用眼神或动作向后车示意求救。司机从后视镜看到异常，确认车里还有别人，于是报警。",
+    rules:[
+      {deny:["车祸","死人","鬼","交警","摄像头","违章"]},
+      {must:["后座"], reply:"是，问题出在后座。"},
+      {any:[["绑架","人质","被抓"],["别人","另一个人"]], reply:"是，后座有一个不该在那里的人。"},
+      {any:[["求救","眼神","示意"]], reply:"是，对方在向外求救。"},
+      {must:["后视镜"], reply:"是，他是从后视镜看到的。"},
+      {fallback:"也许，司机看到的不是路况，而是车里的人。"}
+    ]
+  },
+  {
+    id:5,
+    title:"最后一班电梯",
+    difficulty:"困难",
+    soupDesc:"男人深夜进电梯，按了 1 楼。电梯却在他没按的楼层停下，门开后没人。他立刻知道自己要死了。为什么？",
+    target:30,
+    keyClues:["电梯","外面的人","故障"],
+    answer:"电梯里只有他，但楼层按钮被外面的人按亮。门开后没人，说明对方就在电梯附近，或者电梯已经被人控制。更关键的是，他意识到这不是普通故障，而是有人专门在等他；他被困在电梯里，逃不出去。",
+    rules:[
+      {deny:["鬼","做梦","穿越","其实已经死了","按钮自己坏了"]},
+      {must:["外面"], reply:"是，和电梯外面的人有关。"},
+      {any:[["按亮","按了","没人"],["等他","专门"]], reply:"是，不是随机停层。"},
+      {any:[["被困","逃不出去"],["危险","要死"]], reply:"是，他意识到自己正处在危险里。"},
+      {must:["电梯"], reply:"是，一切发生在电梯里。"},
+      {fallback:"也许，别只看门开后有没有人，想想是谁让电梯停下。"}
+    ]
+  }
+];
+
+/* ===================== 判定工具 ===================== */
+function normalize(s){
+  return String(s).toLowerCase().replace(/[\s，。？?！!、,.]/g,"");
+}
+function hasAll(text, arr){ return arr.every(k=>text.includes(normalize(k))); }
+function hasAny(text, arr){ return arr.some(k=>text.includes(normalize(k))); }
+
+function ruleMatch(text, rule){
+  if(rule.deny) return hasAny(text, rule.deny);
+  if(rule.must && !hasAll(text, rule.must)) return false;
+  if(rule.any && !hasAny(text, rule.any)) return false;
+  return true;
+}
+
+function answerByRule(question, stage){
+  const t = normalize(question);
+  for(const rule of stage.rules){
+    if(ruleMatch(t, rule)){
+      if(rule.deny) return "不是。";
+      if(rule.reply) return rule.reply;
+    }
+  }
+  return "也许。";
+}
+
+function judgeGuess(guess, stage){
+  const t = normalize(guess);
+  let hit = 0;
+  for(const k of stage.keyClues){
+    if(t.includes(normalize(k))) hit++;
+  }
+  return hit >= 2;
+}
+
+/* ===================== 状态 ===================== */
+let currentStage = null;
+let askedSet = new Set();
+let yesClues = [];
+let noClues = [];
+let askedCount = 0;
+
+const $ = id => document.getElementById(id);
+
+/* 封面 -> 选关 */
+$("soloBtn").onclick = ()=>{
+  localStorage.setItem("current_room", JSON.stringify({mode:"solo",levelId:1,playerId:"solo-local",playerName:"单人"}));
+  $("introScreen").style.display="none";
+  $("stageScreen").style.display="block";
+  renderStages();
+};
+$("backCover").onclick = ()=>{
+  $("stageScreen").style.display="none";
+  $("introScreen").style.display="flex";
+};
+
+function renderStages(){
+  const box = $("stageList");
+  box.innerHTML = "";
+  STAGES.forEach(st=>{
+    const locked = st.id > 5;
+    const div = document.createElement("div");
+    div.className = "stage-card" + (locked ? " locked" : "");
+    div.innerHTML = `
+      <div class="diff">${st.difficulty}</div>
+      <h3>${st.id}. ${st.title}</h3>
+      <p>${st.soupDesc.slice(0,38)}…</p>
+      ${locked ? '<div class="lock-tag">未开放</div>' : ''}
+    `;
+    if(!locked){
+      div.onclick = ()=>startGame(st);
+    }
+    box.appendChild(div);
+  });
+}
+
+/* 开始推理 */
+function startGame(st){
+  currentStage = st;
+  askedSet = new Set();
+  yesClues = [];
+  noClues = [];
+  askedCount = 0;
+
+  $("stageScreen").style.display="none";
+  $("gameScreen").style.display="block";
+  $("gameTitle").textContent = `${st.id}. ${st.title}`;
+  $("soupText").textContent = st.soupDesc;
+  $("chatLog").innerHTML = "";
+  addMsg("host","汤已经端上来了。你可以开始问。");
+  renderQuick();
+  renderProgress();
+  renderClues();
+}
+
+$("backStage").onclick = ()=>{
+  $("gameScreen").style.display="none";
+  $("stageScreen").style.display="block";
+};
+
+function renderQuick(){
+  const qs = ["是在高空吗？","和朋友有关吗？","是意外吗？"];
+  const box = $("quickBox");
+  box.innerHTML = "";
+  qs.forEach(q=>{
+    const b = document.createElement("button");
+    b.textContent = q;
+    b.onclick = ()=>sendQuestion(q);
+    box.appendChild(b);
+  });
+}
+
+function addMsg(who, text){
+  const d = document.createElement("div");
+  d.className = "msg " + (who==="host" ? "host" : "me");
+  d.innerHTML = `<div class="who">${who==="host" ? "主持人" : "你"}</div><div class="text"></div>`;
+  d.querySelector(".text").textContent = text;
+  $("chatLog").appendChild(d);
+  $("chatLog").scrollTop = $("chatLog").scrollHeight;
+}
+
+function sendQuestion(q){
+  q = String(q||"").trim();
+  if(!q) return;
+  const key = normalize(q);
+  if(askedSet.has(key)){
+    addMsg("host","这个问题已经问过了。");
+    return;
+  }
+  askedSet.add(key);
+  askedCount++;
+  addMsg("me", q);
+
+  const ans = answerByRule(q, currentStage);
+  setTimeout(()=>{
+    addMsg("host", ans);
+    if(ans.startsWith("是")){
+      yesClues.push(q);
+    }else if(ans.startsWith("不是")){
+      noClues.push(q);
+    }
+    renderProgress();
+    renderClues();
+  }, 250);
+}
+
+$("sendBtn").onclick = ()=>{
+  sendQuestion($("qInput").value);
+  $("qInput").value = "";
+};
+$("qInput").addEventListener("keydown", e=>{
+  if(e.key==="Enter"){
+    sendQuestion($("qInput").value);
+    $("qInput").value = "";
+  }
+});
+
+function renderProgress(){
+  const total = currentStage.target;
+  const p = $("progress");
+  p.innerHTML = "";
+  for(let i=0;i<total;i++){
+    const s = document.createElement("span");
+    s.className = "dot" + (i < askedCount ? "on" : "");
+    p.appendChild(s);
+  }
+  $("progressText").textContent = `已提问 ${askedCount} / ${total}`;
+}
+
+function renderClues(){
+  const box = $("clueList");
+  box.innerHTML = "";
+  yesClues.forEach(c=>{
+    const d = document.createElement("div");
+    d.className = "clue yes";
+    d.textContent = "✓ " + c;
+    box.appendChild(d);
+  });
+  noClues.forEach(c=>{
+    const d = document.createElement("div");
+    d.className = "clue no";
+    d.textContent = "✗ " + c;
+    box.appendChild(d);
+  });
+}
+
+/* 提交推理 */
+$("submitBtn").onclick = ()=>{
+  $("submitArea").style.display = "block";
+};
+$("cancelGuess").onclick = ()=>{
+  $("submitArea").style.display = "none";
+};
+$("confirmGuess").onclick = ()=>{
+  const g = $("guessText").value;
+  if(judgeGuess(g, currentStage)){
+    showBlackout("汤，凉了。你猜对了。");
+  }else{
+    addMsg("host","还不够。核心真相没有拼全。");
+  }
+};
+
+$("revealBtn").onclick = ()=>{
+  showBlackout(currentStage.answer);
+};
+
+function showBlackout(text){
+  const b = $("blackout");
+  b.textContent = text;
+  b.style.display = "flex";
+  setTimeout(()=>{
+    b.style.display = "none";
+    $("submitArea").style.display = "none";
+    $("guessText").value = "";
+  }, 3200);
+}
+</script>
+
+</body>
+</html>
